@@ -5,6 +5,7 @@ import { createServer } from "http";
 import { ensureSessionTable } from "./db";
 
 const app = express();
+app.set("trust proxy", 1); // required for secure cookies behind Render's proxy
 const httpServer = createServer(app);
 
 declare module "http" {

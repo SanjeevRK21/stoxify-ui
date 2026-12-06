@@ -10,13 +10,14 @@ import { pool } from "../db";
 export function getSession() {
   const PgSession = connectPgSimple(session);
   return session({
-    store: new PgSession({ pool, createTableIfMissing: true }),
+    store: new PgSession({ pool }),
     secret: process.env.SESSION_SECRET || "dev-secret-fallback",
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   });
