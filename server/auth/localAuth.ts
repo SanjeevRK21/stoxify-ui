@@ -44,7 +44,9 @@ export async function setupAuth(app: Express): Promise<void> {
   passport.deserializeUser(async (id: string, done) => {
     try {
       const user = await authStorage.getUser(id);
-      done(null, user ?? null);
+      if (!user) return done(null, false as any);
+      // Attach claims.sub so existing routes can use req.user.claims.sub unchanged
+      done(null, { ...user, claims: { sub: user.id } });
     } catch (e) {
       done(e);
     }
