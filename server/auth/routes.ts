@@ -10,7 +10,8 @@ export function registerAuthRoutes(app: Express): void {
     try {
       const user = await authStorage.getUser(req.user.id);
       if (!user) return res.status(404).json({ message: "User not found" });
-      res.json({ ...user, claims: { sub: user.id } });
+      const { passwordHash: _, ...safeUser } = user as any;
+      res.json({ ...safeUser, claims: { sub: user.id } });
     } catch {
       res.status(500).json({ message: "Failed to fetch user" });
     }
@@ -36,7 +37,8 @@ export function registerAuthRoutes(app: Express): void {
       });
       req.login(user, (err: any) => {
         if (err) return next(err);
-        res.status(201).json({ ...user, claims: { sub: user.id } });
+        const { passwordHash: _, ...safeUser } = user as any;
+        res.status(201).json({ ...safeUser, claims: { sub: user.id } });
       });
     } catch (e: any) {
       res.status(500).json({ message: e.message });
@@ -50,7 +52,8 @@ export function registerAuthRoutes(app: Express): void {
       if (!user) return res.status(401).json({ message: info?.message || "Invalid credentials" });
       req.login(user, (loginErr) => {
         if (loginErr) return next(loginErr);
-        res.json({ ...user, claims: { sub: user.id } });
+        const { passwordHash: _, ...safeUser } = user as any;
+        res.json({ ...safeUser, claims: { sub: user.id } });
       });
     })(req, res, next);
   });
