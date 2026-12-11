@@ -9,7 +9,7 @@ import {
   isAuthenticated,
 } from "./auth";
 import { db } from "./db";
-import { stocks } from "@shared/schema";
+import { stocks, behavioralInteractions } from "@shared/schema";
 import { isQuantServiceHealthy, fetchBatchMetrics } from "./quant";
 
 export async function registerRoutes(
@@ -337,6 +337,7 @@ export async function registerRoutes(
   // Force seed endpoint — bypasses quant API, seeds directly from static CSV data
   app.post("/api/admin/seed-stocks", isAuthenticated, async (_req, res) => {
     try {
+      await db.delete(behavioralInteractions);
       await db.delete(stocks);
       await seedDatabase();
       const allStocks = await storage.getAllStocks();
