@@ -329,7 +329,21 @@ export async function registerRoutes(
       const allStocks = await storage.getAllStocks();
       res.json({ success: true, stockCount: allStocks.length });
     } catch (err) {
-      res.status(500).json({ message: "Failed to refresh stocks." });
+      console.error("[refresh-stocks] Error:", err);
+      res.status(500).json({ message: "Failed to refresh stocks.", error: String(err) });
+    }
+  });
+
+  // Force seed endpoint — bypasses quant API, seeds directly from static CSV data
+  app.post("/api/admin/seed-stocks", isAuthenticated, async (_req, res) => {
+    try {
+      await db.delete(stocks);
+      await seedDatabase();
+      const allStocks = await storage.getAllStocks();
+      res.json({ success: true, stockCount: allStocks.length });
+    } catch (err) {
+      console.error("[seed-stocks] Error:", err);
+      res.status(500).json({ message: "Failed to seed stocks.", error: String(err) });
     }
   });
 
